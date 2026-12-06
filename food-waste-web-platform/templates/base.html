@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>{{ page_title }} — Food Waste Prediction &amp; Analysis Platform</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@600;700&display=swap"
+    rel="stylesheet"
+  />
+  <link rel="stylesheet" href="/static/css/styles.css" />
+  <script src="https://cdn.plot.ly/plotly-2.35.2.min.js" defer></script>
+  <script src="/static/js/app.js" defer></script>
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar" aria-label="Primary navigation">
+      <div class="sidebar-brand">
+        <a href="/" class="brand-wordmark">Food Waste Platform</a>
+      </div>
+      <nav class="sidebar-nav">
+        <a href="/" class="nav-link {% if active_page == 'dashboard' %}is-active{% endif %}">Overview Dashboard</a>
+        <a href="/dataset" class="nav-link {% if active_page == 'dataset' %}is-active{% endif %}">Dataset</a>
+        <a href="/analytics" class="nav-link {% if active_page == 'analytics' %}is-active{% endif %}">Exploratory Trends</a>
+        <a href="/predict" class="nav-link {% if active_page == 'predict' %}is-active{% endif %}">Live Predictor</a>
+        <a href="/simulator" class="nav-link {% if active_page == 'simulator' %}is-active{% endif %}">Policy Simulator</a>
+        <a href="/history" class="nav-link {% if active_page == 'history' %}is-active{% endif %}">Prediction History</a>
+      </nav>
+      <div class="sidebar-footer">
+        <p class="sidebar-meta">India 28-State · 20,000 Rows</p>
+        <p class="sidebar-meta">SQLite DB · FastAPI · SHAP</p>
+      </div>
+    </aside>
+
+    <div class="workspace">
+      <header class="topbar">
+        <div class="breadcrumb">
+          <span class="breadcrumb-root">Food Waste Platform</span>
+          <span class="breadcrumb-sep">/</span>
+          <span class="breadcrumb-current">{{ page_title }}</span>
+        </div>
+        <div class="topbar-actions">
+          {% if active_page == 'history' %}
+          <a href="/api/export" class="btn btn-primary">Export CSV</a>
+          {% else %}
+          <a href="/predict" class="btn btn-primary">Run Prediction</a>
+          {% endif %}
+        </div>
+      </header>
+
+      <main class="main-content">
+        {% block content %}{% endblock %}
+      </main>
+    </div>
+  </div>
+</body>
+</html>

@@ -1,0 +1,74 @@
+{% extends "base.html" %}
+{% block content %}
+<section class="page-header">
+  <h1>Exploratory Supply-Chain Trends</h1>
+  <p class="page-subtitle">
+    Compare upstream post-harvest loss against downstream consumption waste, climate sensitivity, and holiday surges.
+  </p>
+</section>
+
+<section class="kpi-grid kpi-grid-3">
+  <article class="panel kpi-card">
+    <span class="kpi-label">Temperature Correlation</span>
+    <strong class="kpi-value mono">r = {{ "%.3f"|format(stats.temp_corr) }}</strong>
+    <span class="kpi-meta">Ambient temperature vs. monthly waste</span>
+  </article>
+  <article class="panel kpi-card">
+    <span class="kpi-label">Precipitation Correlation</span>
+    <strong class="kpi-value mono">r = {{ "%.3f"|format(stats.precip_corr) }}</strong>
+    <span class="kpi-meta">Monthly rainfall vs. spoilage volume</span>
+  </article>
+  <article class="panel kpi-card">
+    <span class="kpi-label">Holiday Peak Lift</span>
+    <strong class="kpi-value mono">+{{ "%.1f"|format(stats.holiday_lift_pct) }}%</strong>
+    <span class="kpi-meta">Mean surge during regional holiday months</span>
+  </article>
+</section>
+
+<section class="chart-grid-2">
+  <article class="panel">
+    <div class="panel-header">
+      <h2>Upstream Food Loss vs. Downstream Waste</h2>
+      <p class="panel-subtitle">State split between Farmgate/Mandi Cold Transit and Kirana/Household/Hotels</p>
+    </div>
+    <div id="upstream-downstream-chart" class="plotly-slot"></div>
+  </article>
+
+  <article class="panel">
+    <div class="panel-header">
+      <h2>Seasonal Temperature &amp; Monsoon Drivers</h2>
+      <p class="panel-subtitle">Monthly average waste compared against ambient heat and monsoon rainfall</p>
+    </div>
+    <div id="seasonal-climate-chart" class="plotly-slot"></div>
+  </article>
+</section>
+
+<section class="chart-grid-2">
+  <article class="panel">
+    <div class="panel-header">
+      <h2>Festival &amp; Wedding Peak Spikes by Stage</h2>
+      <p class="panel-subtitle">Average monthly waste comparison across standard vs. festival-peak periods</p>
+    </div>
+    <div id="holiday-spike-chart" class="plotly-slot"></div>
+  </article>
+
+  <article class="panel">
+    <div class="panel-header">
+      <h2>Analyze Custom Indian CSV Dataset</h2>
+      <p class="panel-subtitle">Required columns: region, food_category, food_waste_tonnes (optional: economic_loss_inr, co2_equivalent_tonnes)</p>
+    </div>
+    <form id="csv-upload-form" class="upload-form" enctype="multipart/form-data">
+      <label class="field-label" for="csv-file-input">Select CSV File (Max 5 MB)</label>
+      <input id="csv-file-input" name="file" type="file" accept=".csv,text/csv" required class="field-input" />
+      <button type="submit" class="btn btn-primary">Upload and Analyze CSV</button>
+    </form>
+    <p id="upload-status" class="form-status" role="status"></p>
+    <div id="upload-summary" class="upload-summary hidden"></div>
+    <div id="upload-chart" class="plotly-slot"></div>
+  </article>
+</section>
+
+<script id="upstream-chart-data" type="application/json">{{ upstream_chart_json | safe }}</script>
+<script id="climate-chart-data" type="application/json">{{ climate_chart_json | safe }}</script>
+<script id="holiday-chart-data" type="application/json">{{ holiday_chart_json | safe }}</script>
+{% endblock %}

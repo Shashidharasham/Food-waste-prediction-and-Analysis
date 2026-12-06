@@ -1,0 +1,52 @@
+{% extends "base.html" %}
+{% block content %}
+<section class="page-header header-row">
+  <div>
+    <h1>Prediction History Log</h1>
+    <p class="page-subtitle">All live predictions persisted in SQLite with one-click CSV export.</p>
+  </div>
+  <a href="/api/export" class="btn btn-primary">Download CSV</a>
+</section>
+
+<section class="panel">
+  {% if records %}
+  <div class="table-wrap">
+    <table class="data-table">
+      <thead>
+        <tr>
+          <th>ID</th>
+          <th>Timestamp (UTC)</th>
+          <th>Region</th>
+          <th>Category</th>
+          <th>Stage</th>
+          <th class="num">Waste (t)</th>
+          <th class="num">Loss (INR)</th>
+          <th class="num">CO2e (t)</th>
+          <th>Model</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for row in records %}
+        <tr>
+          <td class="mono">#{{ row.id }}</td>
+          <td class="mono">{{ row.created_at }}</td>
+          <td>{{ row.region }}</td>
+          <td>{{ row.food_category }}</td>
+          <td>{{ row.supply_chain_stage }}</td>
+          <td class="num mono">{{ "{:,.2f}".format(row.predicted_waste_tonnes) }}</td>
+          <td class="num mono">₹{{ "{:,.1f}".format(row.predicted_economic_loss_inr / 100000) }} L</td>
+          <td class="num mono">{{ "{:,.2f}".format(row.predicted_co2_tonnes) }}</td>
+          <td>{{ row.model_name }}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% else %}
+  <div class="empty-state">
+    <p>No predictions have been logged yet. Run your first forecast to populate SQLite history.</p>
+    <a href="/predict" class="btn btn-primary">Open Live Predictor</a>
+  </div>
+  {% endif %}
+</section>
+{% endblock %}

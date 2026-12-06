@@ -1,0 +1,6 @@
+{
+  "name": "Food Waste Prediction & Analysis Platform",
+  "description": "End-to-end machine learning web platform for food waste prediction, upstream vs. downstream supply-chain analytics, SHAP explainability, policy intervention simulation, and SQLite prediction logging.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

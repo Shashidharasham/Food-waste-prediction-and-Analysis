@@ -1,0 +1,77 @@
+{% extends "base.html" %}
+{% block content %}
+<section class="page-header">
+  <h1>Policy Intervention Simulator</h1>
+  <p class="page-subtitle">
+    Model annual food, economic, and emissions savings from cold-storage infrastructure expansion and surplus redistribution networks.
+  </p>
+</section>
+
+<section class="split-workspace">
+  <article class="panel">
+    <div class="panel-header">
+      <h2>Intervention Levers</h2>
+      <p class="panel-subtitle">Adjust sliders to recalculate projected annual impact</p>
+    </div>
+    <form id="simulator-form" class="stack-form">
+      <div class="field">
+        <label for="sim-region" class="field-label">Region Scope</label>
+        <select id="sim-region" name="region_filter" class="field-input">
+          {% for item in regions %}<option value="{{ item }}">{{ item }}</option>{% endfor %}
+        </select>
+      </div>
+      <div class="field">
+        <label for="sim-category" class="field-label">Food Category Scope</label>
+        <select id="sim-category" name="category_filter" class="field-input">
+          {% for item in food_categories %}<option value="{{ item }}">{{ item }}</option>{% endfor %}
+        </select>
+      </div>
+      <div class="field">
+        <div class="slider-header">
+          <label for="cold-slider" class="field-label">Cold-Storage Expansion</label>
+          <span id="cold-slider-val" class="mono">25%</span>
+        </div>
+        <input id="cold-slider" name="cold_storage_expansion_pct" type="range" min="0" max="100" step="1" value="25" />
+      </div>
+      <div class="field">
+        <div class="slider-header">
+          <label for="redist-slider" class="field-label">Surplus Redistribution</label>
+          <span id="redist-slider-val" class="mono">20%</span>
+        </div>
+        <input id="redist-slider" name="surplus_redistribution_pct" type="range" min="0" max="80" step="1" value="20" />
+      </div>
+      <div class="field">
+        <label for="scenario-name" class="field-label">Scenario Label (for Saving)</label>
+        <input id="scenario-name" name="scenario_name" type="text" placeholder="e.g. 2026 Cold-Chain Initiative" class="field-input" />
+      </div>
+      <button type="button" id="save-scenario-btn" class="btn btn-primary btn-block">Save Scenario to SQLite</button>
+      <p id="sim-status" class="form-status" role="status"></p>
+    </form>
+  </article>
+
+  <article class="panel">
+    <div class="panel-header">
+      <h2>Projected Annual Impact</h2>
+      <p class="panel-subtitle">Baseline vs. post-intervention totals across supply-chain stages</p>
+    </div>
+    <div class="kpi-grid kpi-grid-3 compact-grid">
+      <div class="metric-box">
+        <span class="kpi-label">Food Saved</span>
+        <strong id="sim-saved-tonnes" class="kpi-value mono">{{ "{:,.1f}".format(initial_sim.food_saved_tonnes) }} t</strong>
+        <span id="sim-reduction-pct" class="kpi-meta mono">{{ "%.1f"|format(initial_sim.reduction_pct) }}% reduction</span>
+      </div>
+      <div class="metric-box">
+        <span class="kpi-label">INR Saved</span>
+        <strong id="sim-saved-inr" class="kpi-value mono">₹{{ "{:,.1f}".format(initial_sim.economic_saved_inr / 10000000) }} Cr</strong>
+      </div>
+      <div class="metric-box">
+        <span class="kpi-label">CO2e Avoided</span>
+        <strong id="sim-saved-co2" class="kpi-value mono">{{ "{:,.1f}".format(initial_sim.co2_saved_tonnes) }} t</strong>
+      </div>
+    </div>
+    <div id="simulator-chart" class="plotly-slot"></div>
+  </article>
+</section>
+
+<script id="initial-sim-chart" type="application/json">{{ initial_chart_json | safe }}</script>
+{% endblock %}

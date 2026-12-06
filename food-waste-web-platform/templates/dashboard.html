@@ -1,0 +1,84 @@
+{% extends "base.html" %}
+{% block content %}
+<section class="page-header">
+  <h1>India Supply-Chain Food Waste Overview</h1>
+  <p class="page-subtitle">
+    20,160 monthly SQLite records across 8 Indian states/regions, 6 Indian food categories, and 5 supply-chain stages (2020–2026).
+  </p>
+</section>
+
+<section class="kpi-grid" aria-label="Key performance indicators">
+  <article class="panel kpi-card">
+    <span class="kpi-label">Total Food Waste</span>
+    <strong class="kpi-value mono">{{ "{:,.0f}".format(kpis.total_waste_tonnes) }} t</strong>
+    <span class="kpi-meta">{{ "{:,}".format(kpis.record_count) }} SQLite records</span>
+  </article>
+  <article class="panel kpi-card">
+    <span class="kpi-label">Economic Loss (INR)</span>
+    <strong class="kpi-value mono">₹{{ "{:,.1f}".format(kpis.total_economic_loss_inr / 10000000) }} Cr</strong>
+    <span class="kpi-meta">Direct mandi-to-plate valuation</span>
+  </article>
+  <article class="panel kpi-card">
+    <span class="kpi-label">Greenhouse Impact</span>
+    <strong class="kpi-value mono">{{ "{:,.0f}".format(kpis.total_co2_tonnes) }} tCO2e</strong>
+    <span class="kpi-meta">Lifecycle emissions equivalent</span>
+  </article>
+  <article class="panel kpi-card">
+    <span class="kpi-label">Active Production Model</span>
+    <strong class="kpi-value">{{ kpis.best_model }}</strong>
+    <span class="kpi-meta">Chronological split 2020–2024 / 2025–2026</span>
+  </article>
+</section>
+
+<section class="chart-grid-2">
+  <article class="panel">
+    <div class="panel-header">
+      <h2>Waste Volume and CO2e Impact by Region</h2>
+      <p class="panel-subtitle">Cumulative tonnes across all supply-chain tiers</p>
+    </div>
+    <div id="regional-waste-chart" class="plotly-slot"></div>
+  </article>
+
+  <article class="panel">
+    <div class="panel-header">
+      <h2>Economic Loss by Food Category</h2>
+      <p class="panel-subtitle">Total USD millions weighted by category valuation</p>
+    </div>
+    <div id="category-loss-chart" class="plotly-slot"></div>
+  </article>
+</section>
+
+<section class="panel">
+  <div class="panel-header">
+    <h2>Model Benchmark Comparison (2025–2026 Holdout)</h2>
+    <p class="panel-subtitle">Evaluated on chronological test split with cyclical month, lag, and cold-storage deficit features</p>
+  </div>
+  <div class="table-wrap">
+    <table class="data-table">
+      <thead>
+        <tr>
+          <th>Model</th>
+          <th class="num">RMSE (Tonnes)</th>
+          <th class="num">MAE (Tonnes)</th>
+          <th class="num">R² Score</th>
+          <th>Selection</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for row in benchmarks %}
+        <tr>
+          <td>{{ row.model_name }}</td>
+          <td class="num mono">{{ "%.3f"|format(row.rmse) }}</td>
+          <td class="num mono">{{ "%.3f"|format(row.mae) }}</td>
+          <td class="num mono">{{ "%.4f"|format(row.r2) }}</td>
+          <td>{% if loop.first %}Selected Pipeline{% else %}Benchmarked{% endif %}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<script id="regional-chart-data" type="application/json">{{ regional_chart_json | safe }}</script>
+<script id="category-chart-data" type="application/json">{{ category_chart_json | safe }}</script>
+{% endblock %}

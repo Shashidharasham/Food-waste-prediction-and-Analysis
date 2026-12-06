@@ -1,0 +1,78 @@
+{% extends "base.html" %}
+{% block content %}
+<section class="page-header">
+  <div class="page-header-row">
+    <div>
+      <h1>Indian Food Waste Dataset (20,000 Rows)</h1>
+      <p class="page-subtitle">
+        Dedicated block for <code>dataset/indian_state_food_waste_20000.csv</code> loaded directly into SQLite across 28 Indian states, 6 zones, and 25 columns (2020–2026).
+      </p>
+    </div>
+    <a href="/api/dataset/download" class="btn btn-primary">Download Full CSV</a>
+  </div>
+</section>
+
+<section class="kpi-grid">
+  <article class="panel kpi-card">
+    <span class="kpi-label">Total SQLite Rows</span>
+    <strong class="kpi-value mono">{{ "{:,}".format(summary.total_records) }}</strong>
+    <span class="kpi-meta">{{ summary.column_count }} columns · {{ summary.year_range }}</span>
+  </article>
+  <article class="panel kpi-card">
+    <span class="kpi-label">Geographic Scope</span>
+    <strong class="kpi-value mono">{{ summary.state_count }} States</strong>
+    <span class="kpi-meta">{{ summary.region_count }} zones · {{ summary.category_count }} food categories</span>
+  </article>
+  <article class="panel kpi-card">
+    <span class="kpi-label">Cumulative Loss (INR)</span>
+    <strong class="kpi-value mono">₹{{ "{:,.1f}".format(summary.total_economic_loss_inr_lakhs / 100.0) }} Cr</strong>
+    <span class="kpi-meta">{{ "{:,.0f}".format(summary.total_waste_tonnes) }} t food waste</span>
+  </article>
+  <article class="panel kpi-card">
+    <span class="kpi-label">Mean Waste Share</span>
+    <strong class="kpi-value mono">{{ "%.1f"|format(summary.avg_waste_percentage) }}%</strong>
+    <span class="kpi-meta">Avg cold deficit {{ "%.1f"|format(summary.avg_cold_storage_deficit_pct) }}%</span>
+  </article>
+</section>
+
+<section class="panel">
+  <div class="panel-header">
+    <h2>Dataset Preview (First 100 SQLite Rows)</h2>
+    <p class="panel-subtitle">Use <code>/api/dataset?state=Maharashtra&amp;page=1&amp;limit=25</code> for server-side filtered queries.</p>
+  </div>
+  <div class="table-wrap">
+    <table class="data-table">
+      <thead>
+        <tr>
+          <th>Record ID</th>
+          <th>Date</th>
+          <th>State</th>
+          <th>Zone</th>
+          <th>Category</th>
+          <th>Stage</th>
+          <th class="num">Handled (t)</th>
+          <th class="num">Waste (t)</th>
+          <th class="num">Loss (₹ L)</th>
+          <th class="num">CO2e (t)</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for row in preview_rows %}
+        <tr>
+          <td class="mono">{{ row.record_id }}</td>
+          <td class="mono">{{ row.date }}</td>
+          <td>{{ row.state }}</td>
+          <td>{{ row.region }}</td>
+          <td>{{ row.food_category }}</td>
+          <td>{{ row.supply_chain_stage }}</td>
+          <td class="num mono">{{ "%.1f"|format(row.total_food_handled_tonnes) }}</td>
+          <td class="num mono">{{ "%.2f"|format(row.food_waste_tonnes) }}</td>
+          <td class="num mono">₹{{ "%.2f"|format(row.economic_loss_inr_lakhs) }}</td>
+          <td class="num mono">{{ "%.1f"|format(row.co2_equivalent_tonnes) }}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</section>
+{% endblock %}

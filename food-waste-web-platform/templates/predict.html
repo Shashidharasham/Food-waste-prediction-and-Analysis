@@ -1,0 +1,102 @@
+{% extends "base.html" %}
+{% block content %}
+<section class="page-header">
+  <h1>Live Food Waste Predictor</h1>
+  <p class="page-subtitle">
+    Generate real-time predictions with the serialized {{ model_name }} pipeline, inspect SHAP feature attribution, and automatically log results to SQLite.
+  </p>
+</section>
+
+<section class="split-workspace">
+  <article class="panel">
+    <div class="panel-header">
+      <h2>Scenario Inputs</h2>
+      <p class="panel-subtitle">All parameters are validated server-side via Pydantic</p>
+    </div>
+    <form id="predict-form" class="form-grid">
+      <div class="field">
+        <label for="region" class="field-label">State / Region</label>
+        <select id="region" name="region" class="field-input">
+          {% for item in regions %}<option value="{{ item }}">{{ item }}</option>{% endfor %}
+        </select>
+      </div>
+      <div class="field">
+        <label for="urban_tier" class="field-label">Urban Tier</label>
+        <select id="urban_tier" name="urban_tier" class="field-input">
+          {% for item in urban_tiers %}<option value="{{ item }}">{{ item }}</option>{% endfor %}
+        </select>
+      </div>
+      <div class="field">
+        <label for="food_category" class="field-label">Food Category</label>
+        <select id="food_category" name="food_category" class="field-input">
+          {% for item in food_categories %}<option value="{{ item }}">{{ item }}</option>{% endfor %}
+        </select>
+      </div>
+      <div class="field">
+        <label for="supply_chain_stage" class="field-label">Supply-Chain Stage</label>
+        <select id="supply_chain_stage" name="supply_chain_stage" class="field-input">
+          {% for item in supply_chain_stages %}<option value="{{ item }}">{{ item }}</option>{% endfor %}
+        </select>
+      </div>
+      <div class="field">
+        <label for="year" class="field-label">Year (2020–2035)</label>
+        <input id="year" name="year" type="number" min="2020" max="2035" value="2026" class="field-input mono" required />
+      </div>
+      <div class="field">
+        <label for="month" class="field-label">Month (1–12)</label>
+        <input id="month" name="month" type="number" min="1" max="12" value="7" class="field-input mono" required />
+      </div>
+      <div class="field">
+        <label for="cold_storage_capacity_mt" class="field-label">Cold Storage Capacity (MT)</label>
+        <input id="cold_storage_capacity_mt" name="cold_storage_capacity_mt" type="number" step="1" min="10" max="5000" value="310" class="field-input mono" required />
+      </div>
+      <div class="field">
+        <label for="avg_temp_c" class="field-label">Average Temp (°C)</label>
+        <input id="avg_temp_c" name="avg_temp_c" type="number" step="0.1" min="-10" max="52" value="31.5" class="field-input mono" required />
+      </div>
+      <div class="field">
+        <label for="precipitation_mm" class="field-label">Monsoon Rainfall (mm)</label>
+        <input id="precipitation_mm" name="precipitation_mm" type="number" step="1" min="0" max="800" value="285" class="field-input mono" required />
+      </div>
+      <div class="field">
+        <label for="prev_month_waste" class="field-label">Previous Month Waste (Tonnes)</label>
+        <input id="prev_month_waste" name="prev_month_waste" type="number" step="1" min="0" max="25000" value="340" class="field-input mono" required />
+      </div>
+      <div class="field field-full">
+        <label for="holiday_peak" class="field-label">Festival / Wedding Peak</label>
+        <select id="holiday_peak" name="holiday_peak" class="field-input">
+          <option value="0">Standard Month (0)</option>
+          <option value="1">Festival / Wedding Peak Month (1)</option>
+        </select>
+      </div>
+      <div class="field field-full">
+        <button type="submit" class="btn btn-primary btn-block">Predict Waste &amp; Compute SHAP</button>
+      </div>
+    </form>
+    <p id="predict-status" class="form-status" role="status"></p>
+  </article>
+
+  <article class="panel">
+    <div class="panel-header">
+      <h2>Forecast Output &amp; SHAP Explanation</h2>
+      <p class="panel-subtitle">Red bars increase predicted waste; green bars reduce predicted waste</p>
+    </div>
+    <div id="predict-results" class="kpi-grid kpi-grid-3 compact-grid">
+      <div class="metric-box">
+        <span class="kpi-label">Predicted Waste</span>
+        <strong id="out-waste" class="kpi-value mono">—</strong>
+      </div>
+      <div class="metric-box">
+        <span class="kpi-label">Economic Loss</span>
+        <strong id="out-usd" class="kpi-value mono">—</strong>
+      </div>
+      <div class="metric-box">
+        <span class="kpi-label">CO2e Impact</span>
+        <strong id="out-co2" class="kpi-value mono">—</strong>
+      </div>
+    </div>
+    <p id="out-meta" class="panel-subtitle">Submit parameters on the left to inspect SHAP feature contributions.</p>
+    <div id="shap-chart" class="plotly-slot"></div>
+  </article>
+</section>
+{% endblock %}
